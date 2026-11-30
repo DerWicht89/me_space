@@ -8,7 +8,7 @@
     "scheme": "serein",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "infoPlist": {}
     },
     "android": {
       "adaptiveIcon": {
