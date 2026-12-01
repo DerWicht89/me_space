@@ -1,4 +1,4 @@
-# Serein – Achtsamkeit & Kultur
+# Me-Space – Achtsamkeit & Kultur
 
 Cross-Platform-Buchungsplattform (als Grundlage ähnlich zu Urban Sports Club), fokussiert auf
 **bewusste Kurse** (Yoga, Pilates, Meditation, Qigong) und **kulturelle Inhalte**
