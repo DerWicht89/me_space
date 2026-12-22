@@ -1,8 +1,8 @@
 {
-  "name": "serein-api",
+  "name": "conscious-api",
   "version": "0.1.0",
   "private": true,
-  "description": "Serein API – Achtsamkeits- und Kulturkurse: Buchungsplattform",
+  "description": "Conscious API – Achtsamkeits- und Kulturkurse: Buchungsplattform",
   "type": "module",
   "main": "dist/server.js",
   "scripts": {

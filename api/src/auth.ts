@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 
-const JWT_SECRET = process.env.SEREIN_JWT_SECRET ?? "dev-secret-change-me";
+const JWT_SECRET = process.env.CONSCIOUS_JWT_SECRET ?? "dev-secret-change-me";
 
 export type AuthUser = {
   id: number;

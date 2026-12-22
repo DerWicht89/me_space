@@ -118,7 +118,7 @@ export default function ProfileScreen() {
                     : 'Schon registriert? Zum Login'}
                 </ThemedText>
               </Pressable>
-              <ThemedText type="code">Demo: demo@serein.app / serein123</ThemedText>
+              <ThemedText type="code">Demo: demo@conscious.app / conscious123</ThemedText>
             </ThemedView>
           ) : (
             <>

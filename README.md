@@ -7,7 +7,7 @@ Cross-Platform-Buchungsplattform (als Grundlage ähnlich zu Urban Sports Club), 
 ## Architektur
 
 ```
-serein/
+conscious/
 ├── api/        Node.js + Express + TypeScript, SQLite (node:sqlite, keine nativen Deps)
 └── mobile/     Expo (React Native) + expo-router + TypeScript  → iOS / Android / Web
 ```
@@ -25,8 +25,8 @@ npm run dev         # läuft auf http://localhost:4000
 
 Umgebungsvariablen:
 - `PORT` (Default 4000)
-- `SEREIN_DB` (Pfad zur SQLite-Datei, Default `api/data/serein.db`)
-- `SEREIN_JWT_SECRET` (in Produktion zwingend setzen)
+- `CONSCIOUS_DB` (Pfad zur SQLite-Datei, Default `api/data/conscious.db`)
+- `CONSCIOUS_JWT_SECRET` (in Produktion zwingend setzen)
 
 ### 2. App starten
 
@@ -45,9 +45,9 @@ EXPO_PUBLIC_API_URL=http://localhost:4000 npx expo start
 
 | Rolle   | E-Mail                      | Passwort   |
 |---------|-----------------------------|------------|
-| Mitglied | `demo@serein.app`          | `serein123`|
-| Partner  | `partner@lichtblick.berlin`| `serein123`|
-| Admin    | `admin@serein.app`         | `serein123`|
+| Mitglied | `demo@conscious.app`          | `conscious123`|
+| Partner  | `partner@lichtblick.berlin`| `conscious123`|
+| Admin    | `admin@conscious.app`         | `conscious123`|
 
 ## Funktionen (MVP)
 

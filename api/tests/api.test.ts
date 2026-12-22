@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../src/server.js";
 
-const dbPath = join(mkdtempSync(join(tmpdir(), "serein-test-")), "test.db");
-process.env.SEREIN_DB = dbPath;
+const dbPath = join(mkdtempSync(join(tmpdir(), "conscious-test-")), "test.db");
+process.env.CONSCIOUS_DB = dbPath;
 
 const { app, db } = createApp();
 const server = app.listen(0);
 const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 
-// Seed-Daten einspielen (seed.ts schreibt in SEREIN_DB)
+// Seed-Daten einspielen (seed.ts schreibt in CONSCIOUS_DB)
 await import("../src/db/seed.js");
 
 async function api(method: string, path: string, body?: unknown, token?: string) {
@@ -37,7 +37,7 @@ test("Health-Endpoint antwortet", async () => {
 });
 
 test("Registrierung, Login und /me funktionieren", async () => {
-  const email = `test-${Date.now()}@serein.app`;
+  const email = `test-${Date.now()}@conscious.app`;
   const reg = await api("POST", "/api/auth/register", { email, password: "sicher1234", name: "Testi" });
   assert.equal(reg.status, 201);
   assert.ok(reg.body.token);
@@ -96,7 +96,7 @@ test("Katalog: Detailseite mit Terminen und Bewertungen", async () => {
 });
 
 test("Buchungsablauf: buchen, Duplikat, Liste, Storno", async () => {
-  const login = await api("POST", "/api/auth/login", { email: "demo@serein.app", password: "serein123" });
+  const login = await api("POST", "/api/auth/login", { email: "demo@conscious.app", password: "conscious123" });
   const token = login.body.token;
 
   const detail = await api("GET", "/api/activities?category=yoga");
@@ -106,7 +106,7 @@ test("Buchungsablauf: buchen, Duplikat, Liste, Storno", async () => {
 
   const booked = await api("POST", "/api/bookings", { sessionId }, token);
   assert.equal(booked.status, 201);
-  assert.match(booked.body.booking.code, /^SER-/);
+  assert.match(booked.body.booking.code, /^CON-/);
 
   const dup = await api("POST", "/api/bookings", { sessionId }, token);
   assert.equal(dup.status, 409);
@@ -124,7 +124,7 @@ test("Buchungsablauf: buchen, Duplikat, Liste, Storno", async () => {
 });
 
 test("Mitgliedschaft: nicht enthaltene Kultur-Veranstaltung erfordert All-In-Tarif", async () => {
-  const login = await api("POST", "/api/auth/login", { email: "demo@serein.app", password: "serein123" });
+  const login = await api("POST", "/api/auth/login", { email: "demo@conscious.app", password: "conscious123" });
   const token = login.body.token;
 
   const list = await api("GET", "/api/activities?category=theater&kind=event");
@@ -144,7 +144,7 @@ test("Mitgliedschaft: nicht enthaltene Kultur-Veranstaltung erfordert All-In-Tar
 });
 
 test("Neuer Nutzer ohne Mitgliedschaft kann kostenlose Veranstaltungen buchen", async () => {
-  const email = `free-${Date.now()}@serein.app`;
+  const email = `free-${Date.now()}@conscious.app`;
   const reg = await api("POST", "/api/auth/register", { email, password: "sicher1234", name: "Free" });
   const token = reg.body.token;
 
@@ -157,7 +157,7 @@ test("Neuer Nutzer ohne Mitgliedschaft kann kostenlose Veranstaltungen buchen", 
 });
 
 test("Favoriten und Bewertungen", async () => {
-  const login = await api("POST", "/api/auth/login", { email: "demo@serein.app", password: "serein123" });
+  const login = await api("POST", "/api/auth/login", { email: "demo@conscious.app", password: "conscious123" });
   const token = login.body.token;
 
   const list = await api("GET", "/api/activities?category=concert");
@@ -192,8 +192,8 @@ test("Auth-Grenzen: geschuetzte Endpunkte ohne Token blockiert", async () => {
 
 test("Partner-Import: neuer Ort mit Aktivitaeten und Terminen", async () => {
   const login = await api("POST", "/api/auth/login", {
-    email: "admin@serein.app",
-    password: "serein123",
+    email: "admin@conscious.app",
+    password: "conscious123",
   });
   const token = login.body.token;
 
@@ -241,7 +241,7 @@ test("Partner-Import: neuer Ort mit Aktivitaeten und Terminen", async () => {
   const noPerm = await api("POST", "/api/partner/import", payload);
   assert.equal(noPerm.status, 401);
 
-  const member = await api("POST", "/api/auth/login", { email: "demo@serein.app", password: "serein123" });
+  const member = await api("POST", "/api/auth/login", { email: "demo@conscious.app", password: "conscious123" });
   const forbidden = await api("POST", "/api/partner/import", payload, member.body.token);
   assert.equal(forbidden.status, 403);
 });

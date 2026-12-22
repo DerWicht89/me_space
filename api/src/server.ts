@@ -12,12 +12,12 @@ export function createApp() {
   const db = openDb();
   const app = express();
   // CORS: Web-Client (z. B. Expo Web auf :8081) darf die API aufrufen.
-  const corsOrigin = process.env.SEREIN_CORS_ORIGIN;
+  const corsOrigin = process.env.CONSCIOUS_CORS_ORIGIN;
   app.use(cors(corsOrigin ? { origin: corsOrigin.split(",") } : {}));
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", app: "serein-api", time: new Date().toISOString() });
+    res.json({ status: "ok", app: "conscious-api", time: new Date().toISOString() });
   });
 
   app.use("/api/auth", authRouter(db));
@@ -46,6 +46,6 @@ if (isMain) {
   const port = Number(process.env.PORT ?? 4000);
   const { app } = createApp();
   app.listen(port, () => {
-    console.log(`Serein API laeuft auf http://localhost:${port}`);
+    console.log(`Conscious API laeuft auf http://localhost:${port}`);
   });
 }

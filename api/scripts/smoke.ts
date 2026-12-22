@@ -11,7 +11,7 @@ async function main() {
   const login = await fetch("http://127.0.0.1:4123/api/auth/login", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: "demo@serein.app", password: "serein123" }),
+    body: JSON.stringify({ email: "demo@conscious.app", password: "conscious123" }),
   }).then((r) => r.json());
   console.log("login ok:", Boolean(login.token), "| user:", login.user?.name);
   server.close();

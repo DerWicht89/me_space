@@ -355,21 +355,21 @@ for (const plan of plans) {
 }
 
 const users: Array<{ email: string; name: string; role: string }> = [
-  { email: "demo@serein.app", name: "Mia Demo", role: "member" },
+  { email: "demo@conscious.app", name: "Mia Demo", role: "member" },
   { email: "partner@lichtblick.berlin", name: "Studio Lichtblick", role: "partner" },
-  { email: "admin@serein.app", name: "Serein Admin", role: "admin" },
+  { email: "admin@conscious.app", name: "Conscious Admin", role: "admin" },
 ];
 
 for (const user of users) {
   db.prepare(`INSERT INTO users (email, password_hash, name, role) VALUES (?, ?, ?, ?)`).run(
     user.email,
-    bcrypt.hashSync("serein123", 10),
+    bcrypt.hashSync("conscious123", 10),
     user.name,
     user.role,
   );
 }
 
-const demoUser = db.prepare(`SELECT id FROM users WHERE email = ?`).get("demo@serein.app") as { id: number };
+const demoUser = db.prepare(`SELECT id FROM users WHERE email = ?`).get("demo@conscious.app") as { id: number };
 db.prepare(`INSERT INTO memberships (user_id, plan_id, status, renews_at) VALUES (?, ?, 'active', ?)`).run(
   demoUser.id,
   2,
@@ -382,7 +382,7 @@ const firstSession = db.prepare(`SELECT id FROM sessions WHERE activity_id = ? L
 db.prepare(`INSERT INTO bookings (user_id, session_id, code) VALUES (?, ?, ?)`).run(
   demoUser.id,
   firstSession.id,
-  "SER-DEMO01",
+  "CON-DEMO01",
 );
 
 db.prepare(`INSERT INTO favorites (user_id, activity_id) VALUES (?, ?)`).run(

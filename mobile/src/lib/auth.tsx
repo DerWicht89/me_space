@@ -15,7 +15,7 @@ type AuthState = {
 };
 
 const AuthContext = createContext<AuthState | null>(null);
-const TOKEN_KEY = 'serein.token';
+const TOKEN_KEY = 'conscious.token';
 
 async function loadProfile(activeToken: string) {
   const me = await apiFetch<{ user: User }>('/auth/me', { token: activeToken });

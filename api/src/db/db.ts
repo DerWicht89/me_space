@@ -21,7 +21,7 @@ export const CATEGORIES: Category[] = [
 ];
 
 export function openDb(dbPath?: string): DatabaseSync {
-  const file = dbPath ?? process.env.SEREIN_DB ?? path.resolve("data/serein.db");
+  const file = dbPath ?? process.env.CONSCIOUS_DB ?? path.resolve("data/conscious.db");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec("PRAGMA foreign_keys = ON;");
@@ -142,7 +142,7 @@ function migrate(db: DatabaseSync) {
 
 export function bookingCode(): string {
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  let code = "SER-";
+  let code = "CON-";
   for (let i = 0; i < 6; i++) {
     code += alphabet[Math.floor(Math.random() * alphabet.length)];
   }

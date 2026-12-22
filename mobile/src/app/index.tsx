@@ -45,7 +45,7 @@ export default function DiscoverScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedText type="subtitle">Serein</ThemedText>
+        <ThemedText type="subtitle">Conscious</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Bewegung, Stille und Kultur – alles an einem Ort
         </ThemedText>

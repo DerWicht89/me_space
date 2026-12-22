@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Serein",
-    "slug": "serein",
+    "name": "Conscious",
+    "slug": "conscious",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "serein",
+    "scheme": "conscious",
     "userInterfaceStyle": "automatic",
     "ios": {
       "infoPlist": {}

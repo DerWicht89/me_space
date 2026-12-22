@@ -3,10 +3,10 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { apiFetch, formatDateTime, type Booking } from '@/lib/api';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, router } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
 
 export default function BookingsScreen() {
   const { token, loading } = useAuth();
@@ -19,7 +19,10 @@ export default function BookingsScreen() {
       .catch(() => undefined);
   }, [token]);
 
-  useEffect(load, [load]);
+  // Lädt bei jedem Fokus neu, damit frische Buchungen sofort sichtbar sind.
+  useFocusEffect(useCallback(() => {
+    load();
+  }, [load]));
 
   if (!loading && !token) {
     return (

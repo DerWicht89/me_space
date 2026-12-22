@@ -68,7 +68,7 @@ export function CustomTabList(props: TabListProps) {
     <View {...viewProps} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
         <ThemedText type="smallBold" style={styles.brandText}>
-          Serein
+          Conscious
         </ThemedText>
 
         {props.children}
