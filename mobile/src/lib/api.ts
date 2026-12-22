@@ -100,14 +100,25 @@ export async function apiFetch<T>(
   path: string,
   options: { method?: string; body?: unknown; token?: string | null } = {},
 ): Promise<T> {
-  const res = await fetch(`${API_URL}/api${path}`, {
-    method: options.method ?? 'GET',
-    headers: {
-      'content-type': 'application/json',
-      ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
-    },
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api${path}`, {
+      method: options.method ?? 'GET',
+      headers: {
+        'content-type': 'application/json',
+        ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      },
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, {
+      error:
+        `API nicht erreichbar unter ${API_URL}. ` +
+        'Läuft der Server? (im api-Ordner: npm install && npm run dev) ' +
+        'Test im Browser: ' +
+        `${API_URL}/api/health`,
+    });
+  }
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new ApiError(res.status, json as Record<string, unknown>);
