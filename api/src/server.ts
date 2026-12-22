@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import { openDb } from "./db/db.js";
 import { authRouter } from "./routes/auth.js";
 import { catalogRouter } from "./routes/catalog.js";
@@ -10,6 +11,9 @@ import { partnerRouter } from "./routes/partner.js";
 export function createApp() {
   const db = openDb();
   const app = express();
+  // CORS: Web-Client (z. B. Expo Web auf :8081) darf die API aufrufen.
+  const corsOrigin = process.env.SEREIN_CORS_ORIGIN;
+  app.use(cors(corsOrigin ? { origin: corsOrigin.split(",") } : {}));
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/api/health", (_req, res) => {
