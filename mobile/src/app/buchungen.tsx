@@ -5,7 +5,8 @@ import { useAuth } from '@/lib/auth';
 import { apiFetch, formatDateTime, type Booking } from '@/lib/api';
 import { useCallback, useState } from 'react';
 import { useFocusEffect, router } from 'expo-router';
-import { Alert, FlatList, Pressable, StyleSheet } from 'react-native';
+import { confirmDialog, notify } from '@/lib/notify';
+import { FlatList, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function BookingsScreen() {
@@ -44,18 +45,12 @@ export default function BookingsScreen() {
 
   async function cancel(id: number) {
     if (!token) return;
-    Alert.alert('Stornieren', 'Diese Buchung wirklich stornieren?', [
-      { text: 'Abbrechen' },
-      {
-        text: 'Stornieren',
-        style: 'destructive',
-        onPress: () => {
-          apiFetch(`/bookings/${id}/cancel`, { method: 'POST', body: {}, token })
-            .then(load)
-            .catch((err: Error) => Alert.alert('Fehler', err.message));
-        },
-      },
-    ]);
+    confirmDialog('Stornieren', 'Diese Buchung wirklich stornieren?').then((ok) => {
+      if (!ok) return;
+      apiFetch(`/bookings/${id}/cancel`, { method: 'POST', body: {}, token })
+        .then(load)
+        .catch((err: Error) => notify('Fehler', err.message));
+    });
   }
 
   return (

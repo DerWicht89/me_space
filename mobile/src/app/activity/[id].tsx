@@ -15,13 +15,13 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { notify, notifyAction } from '@/lib/notify';
 
 type Detail = {
   activity: Record<string, string | number> & {
@@ -49,6 +49,7 @@ export default function ActivityDetailScreen() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busySession, setBusySession] = useState<number | null>(null);
+  const [bookedSessions, setBookedSessions] = useState<Set<number>>(new Set());
   const [favorite, setFavorite] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -70,10 +71,9 @@ export default function ActivityDetailScreen() {
 
   async function toggleFavorite() {
     if (!token) {
-      Alert.alert('Anmelden', 'Melde dich an, um Favoriten zu speichern.', [
-        { text: 'Abbrechen' },
-        { text: 'Zum Profil', onPress: () => router.push('/profil') },
-      ]);
+      notifyAction('Anmelden', 'Melde dich an, um Favoriten zu speichern.', 'Zum Profil', () =>
+        router.push('/profil'),
+      );
       return;
     }
     try {
@@ -85,34 +85,35 @@ export default function ActivityDetailScreen() {
         setFavorite(true);
       }
     } catch (err) {
-      Alert.alert('Fehler', (err as Error).message);
+      notify('Fehler', (err as Error).message);
     }
   }
 
   async function book(sessionId: number) {
     if (!token) {
-      Alert.alert('Anmelden', 'Melde dich an, um einen Platz zu buchen.', [
-        { text: 'Abbrechen' },
-        { text: 'Zum Profil', onPress: () => router.push('/profil') },
-      ]);
+      notifyAction('Anmelden', 'Melde dich an, um einen Platz zu buchen.', 'Zum Profil', () =>
+        router.push('/profil'),
+      );
       return;
     }
     setBusySession(sessionId);
     try {
       await apiFetch('/bookings', { method: 'POST', body: { sessionId }, token });
       await refreshMembership();
-      Alert.alert('Gebucht!', 'Dein Platz ist reserviert. Den Buchungscode findest du unter „Buchungen“.');
+      setBookedSessions((prev) => new Set(prev).add(sessionId));
+      notify('Gebucht!', 'Dein Platz ist reserviert. Den Buchungscode findest du unter "Buchungen".');
       load();
     } catch (err) {
       const apiErr = err as Error & { status?: number };
       if (apiErr.status === 402) {
-        Alert.alert('Mitgliedschaft nötig', apiErr.message, [
-          { text: 'Abbrechen' },
-          { text: 'Tarife ansehen', onPress: () => router.push('/profil') },
-        ]);
+        notifyAction('Mitgliedschaft nötig', apiErr.message, 'Tarife ansehen', () =>
+          router.push('/profil'),
+        );
       } else {
-        Alert.alert('Buchung nicht möglich', apiErr.message);
+        notify('Buchung nicht möglich', apiErr.message);
       }
+    } finally {
+      setBusySession(null);
     }
   }
 
@@ -130,7 +131,7 @@ export default function ActivityDetailScreen() {
       setComment('');
       load();
     } catch (err) {
-      Alert.alert('Fehler', (err as Error).message);
+      notify('Fehler', (err as Error).message);
     }
   }
 
@@ -202,14 +203,23 @@ export default function ActivityDetailScreen() {
                 </ThemedText>
               </ThemedView>
               <Pressable
-                disabled={s.spots_left <= 0 || busySession === s.id}
+                disabled={s.spots_left <= 0 || busySession === s.id || bookedSessions.has(s.id)}
                 onPress={() => book(s.id)}
                 style={[
                   styles.bookButton,
-                  { backgroundColor: s.spots_left > 0 ? undefined : '#cccccc' },
+                  {
+                    backgroundColor:
+                      s.spots_left > 0 && !bookedSessions.has(s.id) ? undefined : '#cccccc',
+                  },
                 ]}>
                 <ThemedText type="smallBold" style={styles.bookButtonText}>
-                  {busySession === s.id ? '…' : s.spots_left > 0 ? 'Buchen' : 'Ausgebucht'}
+                  {busySession === s.id
+                    ? '…'
+                    : bookedSessions.has(s.id)
+                      ? 'Gebucht ✓'
+                      : s.spots_left > 0
+                        ? 'Buchen'
+                        : 'Ausgebucht'}
                 </ThemedText>
               </Pressable>
             </ThemedView>

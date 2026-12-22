@@ -6,7 +6,8 @@ import { useAuth } from '@/lib/auth';
 import { apiFetch, type Activity } from '@/lib/api';
 import { useCallback, useState } from 'react';
 import { useFocusEffect, router } from 'expo-router';
-import { Alert, FlatList, Pressable, StyleSheet } from 'react-native';
+import { notify } from '@/lib/notify';
+import { FlatList, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FavoritesScreen() {
@@ -49,7 +50,7 @@ export default function FavoritesScreen() {
       await apiFetch(`/favorites/${activityId}`, { method: 'DELETE', token });
       setFavorites((prev) => prev.filter((f) => f.id !== activityId));
     } catch (err) {
-      Alert.alert('Fehler', (err as Error).message);
+      notify('Fehler', (err as Error).message);
     }
   }
 

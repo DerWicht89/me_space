@@ -3,8 +3,9 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { apiFetch, formatPrice, type Plan } from '@/lib/api';
+import { confirmDialog, notify } from '@/lib/notify';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
@@ -32,7 +33,7 @@ export default function ProfileScreen() {
       }
       setPassword('');
     } catch (err) {
-      Alert.alert('Fehler', (err as Error).message);
+      notify('Fehler', (err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -40,32 +41,26 @@ export default function ProfileScreen() {
 
   async function subscribe(planId: number) {
     if (!token) {
-      Alert.alert('Anmelden', 'Melde dich an, um eine Mitgliedschaft abzuschließen.');
+      notify('Anmelden', 'Melde dich an, um eine Mitgliedschaft abzuschließen.');
       return;
     }
     try {
       await apiFetch('/memberships/subscribe', { method: 'POST', body: { planId }, token });
       await refreshMembership();
-      Alert.alert('Willkommen!', 'Deine Mitgliedschaft ist aktiv.');
+      notify('Willkommen!', 'Deine Mitgliedschaft ist aktiv.');
     } catch (err) {
-      Alert.alert('Fehler', (err as Error).message);
+      notify('Fehler', (err as Error).message);
     }
   }
 
   async function cancelMembership() {
     if (!token) return;
-    Alert.alert('Mitgliedschaft beenden', 'Wirklich kündigen?', [
-      { text: 'Abbrechen' },
-      {
-        text: 'Kündigen',
-        style: 'destructive',
-        onPress: () => {
-          apiFetch('/memberships/cancel', { method: 'POST', body: {}, token })
-            .then(refreshMembership)
-            .catch((err: Error) => Alert.alert('Fehler', err.message));
-        },
-      },
-    ]);
+    confirmDialog('Mitgliedschaft beenden', 'Wirklich kündigen?').then((ok) => {
+      if (!ok) return;
+      apiFetch('/memberships/cancel', { method: 'POST', body: {}, token })
+        .then(refreshMembership)
+        .catch((err: Error) => notify('Fehler', err.message));
+    });
   }
 
   return (
